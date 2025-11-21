@@ -4,11 +4,17 @@ import axios from "axios"
 function App() {
 
   const [books,setBooks]=useState([]);
-  const [newtitle,setNewtitle]=useState("")
+  const [newtitle,setNewtitle]=useState("");
+  const [error,setError]=useState("");
 
   const getBook = async ()=>{
-    const res = await axios.get("http://localhost:8000/books")
-    setBooks(res.data)
+    try {
+      const res = await axios.get("http://localhost:8000/books")
+      setBooks(res.data);
+      setError("")
+    } catch (err) {
+        setError(err);
+    }
   }
   useEffect(()=>{
     getBook();
@@ -16,9 +22,14 @@ function App() {
 
   const addBooks = async (e)=>{
     e.preventDefault();
-    await axios.post("http://localhost:8000/addbooks",{title:newtitle});
-    setNewtitle("");
-    getBook();
+    try {
+      await axios.post("http://localhost:8000/addbooks",{title:newtitle});
+      setNewtitle("");
+      setError("")
+      getBook();
+    } catch (err) {
+      setError(err)
+    }
   }
 
   return (
@@ -35,6 +46,7 @@ function App() {
         <input type="text" value={newtitle} onChange={(e)=>setNewtitle(e.target.value)} placeholder='Enter the Book Name'/>
         <button type='submit'>add Book</button>
       </form>
+      {error && <p style={{color: "red"}}>{error}</p>}
     </div>
   )
 }
